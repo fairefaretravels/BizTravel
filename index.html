@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CES Travel Prep — Solo Journalist & Vlogger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E0C10; --panel:#1B181D; --panel-2:#221E24; --line:#332E36;
+    --accent:#E8283F; --gold:#F2B705; --cyan:#35D6FF; --chalk:#F1EEE9; --muted:#948F97;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--chalk);font-family:'Inter',sans-serif}
+  body{-webkit-font-smoothing:antialiased}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 80px}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* masthead */
+  .masthead{border:1px solid var(--line);border-radius:6px;padding:22px;
+    background:radial-gradient(120% 140% at 0% -10%,rgba(232,40,63,.18),transparent 55%),var(--panel)}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(30px,6vw,50px);line-height:.95;
+    text-transform:uppercase;margin:8px 0 4px;letter-spacing:.01em}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .countdown-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;
+    border-top:1px dashed var(--line);padding-top:14px}
+  .cd{font-family:'JetBrains Mono',monospace;font-size:clamp(26px,6vw,40px);font-weight:700;color:var(--gold)}
+  .cd small{display:block;font-size:10px;font-weight:400;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .status-line{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+  /* progress */
+  .overall{display:flex;align-items:center;gap:14px;margin:16px 0 18px;border:1px solid var(--line);
+    background:var(--panel);border-radius:6px;padding:14px 16px}
+  .overall-num{font-family:'Anton',sans-serif;font-size:30px;color:var(--gold);min-width:70px}
+  .bar{flex:1;height:8px;border-radius:5px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .3s}
+  .overall-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+
+  /* tabs */
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+    background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:8px 12px;border-radius:20px;cursor:pointer}
+  .tab:hover{color:var(--chalk)}
+  .tab.active{background:var(--chalk);color:var(--bg);border-color:var(--chalk);font-weight:700}
+  .view{display:none}
+  .view.active{display:block}
+
+  /* cards */
+  .card{border:1px solid var(--line);background:var(--panel);border-radius:6px;margin-bottom:14px;overflow:hidden}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;
+    background:var(--panel-2);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .card-title{font-family:'Anton',sans-serif;font-size:17px;letter-spacing:.02em;text-transform:uppercase}
+  .count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+  .card-body{padding:6px 0}
+  .pad{padding:12px 16px}
+
+  /* checklist */
+  .item{display:flex;align-items:flex-start;gap:12px;padding:9px 16px;border-bottom:1px solid rgba(51,46,54,.6)}
+  .item:last-of-type{border-bottom:none}
+  .item.done .txt{color:var(--muted);text-decoration:line-through}
+  .item input[type=checkbox]{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex-shrink:0;margin-top:1px;
+    border:1.5px solid var(--muted);border-radius:4px;cursor:pointer;position:relative}
+  .item input[type=checkbox]:checked{background:var(--gold);border-color:var(--gold)}
+  .item input[type=checkbox]:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;color:var(--bg);font-size:13px;font-weight:700}
+  .txt{flex:1;font-size:14px;padding-top:1px}
+  .del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px;line-height:1}
+  .del:hover{color:var(--accent)}
+  .add-row{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+  .add-row input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:14px}
+
+  /* inputs */
+  input[type=text],input[type=date],input[type=number],input[type=time],select{
+    background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 9px;font-size:13px;min-width:0;width:100%}
+  input:focus,select:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
+  .btn{background:transparent;border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:20px;
+    cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  .btn:hover{color:var(--chalk);border-color:#4a444d}
+  .btn.primary{border-color:var(--accent);color:var(--chalk)}
+
+  /* trip fields */
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;padding:14px 16px}
+  .field label{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .field.wide{grid-column:1/-1}
+
+  /* log tables */
+  .thead,.trow{display:grid;grid-template-columns:var(--cols);gap:8px;align-items:center;padding:8px 16px}
+  .thead{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    border-bottom:1px solid var(--line)}
+  .trow{border-bottom:1px solid rgba(51,46,54,.6)}
+  .total{font-family:'JetBrains Mono',monospace;color:var(--gold);padding:10px 16px;text-align:right;border-top:1px solid var(--line)}
+  .empty{color:var(--muted);font-size:13px;font-style:italic;padding:12px 16px}
+
+  @media(max-width:640px){
+    .fields{grid-template-columns:1fr}
+    .thead{display:none}
+    .trow{grid-template-columns:1fr !important}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    .tabs,.overall,.btn,.del,.add-row,.countdown-row .status-line,.toolbar{display:none !important}
+    .view{display:block !important}
+    .card,.masthead{background:#fff;border-color:#bbb}
+    .card-head{background:#f3f3f3}
+    .item input[type=checkbox]{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Travel Prep Workspace · Solo Journalist & Vlogger</div>
+    <h1 id="eventTitle">CES 2027</h1>
+    <p class="sub">Everything for the trip in one place. Saved in this browser — export a backup before you travel.</p>
+    <div class="countdown-row">
+      <div class="cd"><small id="cdLabel">Days to departure</small><span id="cdValue">—</span></div>
+      <div class="status-line" id="saveStatus">Saved locally</div>
+    </div>
+  </header>
+
+  <div class="overall">
+    <div class="overall-num" id="overallPct">0%</div>
+    <div style="flex:1">
+      <div class="overall-label" id="overallLabel">0 of 0 checklist items done</div>
+      <div class="bar"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-view="trip">🧳 Trip</button>
+    <button class="tab" data-view="checklists">✅ Checklists</button>
+    <button class="tab" data-view="meetings">🤝 Interviews</button>
+    <button class="tab" data-view="content">🎬 Content</button>
+    <button class="tab" data-view="schedule">🗓 Daily plan</button>
+    <button class="tab" data-view="expenses">🧾 Expenses</button>
+  </nav>
+
+  <section class="view active" id="view-trip"></section>
+  <section class="view" id="view-checklists"></section>
+  <section class="view" id="view-meetings"></section>
+  <section class="view" id="view-content"></section>
+  <section class="view" id="view-schedule"></section>
+  <section class="view" id="view-expenses"></section>
+
+  <div class="toolbar" style="display:flex;gap:8px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+    <button class="btn" id="exportBtn">Export backup (.json)</button>
+    <button class="btn" id="importBtn">Import backup</button>
+    <button class="btn" id="printBtn">Print</button>
+    <button class="btn" id="resetBtn">Reset all</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+  </div>
+</div>
+
+<script>
+(function(){
+  const KEY = 'ces-travel-prep-v1';
+
+  /* ---------- DEFAULT CONTENT (edit freely; add/remove items in the app) ---------- */
+  const DEFAULT_CHECKLISTS = [
+    { id:'docs', title:'🪪 Documents & access', items:[
+      'Government ID / passport in carry-on',
+      'Press credentials confirmed and badge saved to phone',
+      'Event badge pickup location and hours noted',
+      'Flight and hotel confirmations downloaded offline',
+      'Hotel confirmation # saved in Trip tab',
+      'Travel insurance and card-lost numbers saved',
+      'Press kit link (rates, stats, past work) tested on mobile',
+      'Local eSIM or data plan active before landing'
+    ]},
+    { id:'pitch', title:'📣 Pre-event outreach', items:[
+      'Brand/booth list built (must-see + wildcard)',
+      'Interview requests sent to top 5 companies',
+      'Embargo dates added to calendar',
+      'PR contacts saved with direct numbers',
+      'Shot-list request sent to each brand',
+      'Sponsorship/disclosure terms reviewed'
+    ]},
+    { id:'gear', title:'🎥 Gear', items:[
+      'Camera + at least 3 batteries charged',
+      'Memory cards formatted, plus one backup card',
+      'Phone + extra charging cable',
+      'Gimbal / stabilizer charged',
+      'Mic(s), wind muffs, lav mic + spare cables',
+      'Compact light + diffuser',
+      'Mini tripod / clamp mount',
+      'Power bank(s) — check airline Wh limits (carry-on)',
+      'Universal adapter + multi-port charger',
+      'Laptop + SD/USB card reader',
+      'Lens cloth and cleaning kit',
+      'Cloud storage / backup drive for footage'
+    ]},
+    { id:'onsite', title:'📍 On-site routine', items:[
+      'Charge everything every night',
+      'Back up cards to a second drive each night',
+      'Log shots and interview timestamps in notes each evening',
+      'Get on-camera consent and correct name spellings',
+      'Capture booth signage and product labels for B-roll',
+      'Film a daily recap clip'
+    ]},
+    { id:'wrap', title:'📦 Wrap-up & publish', items:[
+      'Offload and verify all footage (two copies)',
+      'Expense receipts photographed and logged',
+      'Thank-you emails sent to every interviewee',
+      'Thumbnails and titles drafted for each video',
+      'Captions, hashtags, and disclosures finished',
+      'Publish schedule set for the next two weeks',
+      'Post-trip debrief notes written'
+    ]},
+    { id:'personal', title:'🧳 Personal', items:[
+      'Medications and prescriptions packed',
+      'Layers for cold desert nights and warm indoor halls',
+      'Comfortable walking shoes (lots of walking)',
+      'Water bottle, snacks, and sunscreen',
+      'Chargers and adapters checked against your list'
+    ]}
+  ];
+
+  const TABLES = {
+    meetings:{ title:'🤝 Interviews & meetings', add:'Add meeting', cols:[
+      {k:'when',l:'When',t:'text',ph:'Tue 10:30',w:'1fr'},
+      {k:'who',l:'Who / company',t:'text',w:'1.4fr'},
+      {k:'where',l:'Booth / place',t:'text',w:'1fr'},
+      {k:'status',l:'Status',t:'select',o:['Requested','Confirmed','Done','Cancelled'],w:'1fr'},
+      {k:'notes',l:'Questions & notes',t:'text',w:'2fr'} ]},
+    content:{ title:'🎬 Content plan', add:'Add video / short', cols:[
+      {k:'title',l:'Video / short idea',t:'text',w:'2fr'},
+      {k:'format',l:'Format',t:'select',o:['Long','Short','Live','Reel'],w:'1fr'},
+      {k:'shoot',l:'Shoot day',t:'text',w:'1fr'},
+      {k:'status',l:'Status',t:'select',o:['Idea','Shot','Edited','Published'],w:'1fr'} ]},
+    schedule:{ title:'🗓 Daily plan', add:'Add block', cols:[
+      {k:'day',l:'Day',t:'text',ph:'Mon 1/5',w:'1fr'},
+      {k:'time',l:'Time',t:'text',ph:'9:00am',w:'1fr'},
+      {k:'plan',l:'Plan',t:'text',w:'3fr'} ]},
+    expenses:{ title:'🧾 Expenses', add:'Add expense', cols:[
+      {k:'item',l:'Item',t:'text',w:'2fr'},
+      {k:'cat',l:'Category',t:'select',o:['Travel','Lodging','Food','Gear','Other'],w:'1fr'},
+      {k:'amt',l:'Amount $',t:'number',w:'1fr'} ]}
+  };
+
+  const TRIP_FIELDS = [
+    ['event','Event','text','CES 2027', 'wide'],
+    ['venue','Venue / city','text','', ''],
+    ['depart','Departure date','date','', ''],
+    ['returnDate','Return date','date','', ''],
+    ['flightOut','Outbound flight & confirmation #','text','', ''],
+    ['flightBack','Return flight & confirmation #','text','', ''],
+    ['hotel','Hotel & confirmation #','text','', ''],
+    ['ground','Ground transport (pickup, rideshare, rental)','text','', ''],
+    ['badge','Badge pickup location & hours','text','', ''],
+    ['emergency','Emergency contact','text','', ''],
+    ['notes','Trip notes','text','', 'wide']
+  ];
+
+  function fresh(){
+    return {
+      trip:{},
+      checklists: DEFAULT_CHECKLISTS.map(c => ({ id:c.id, title:c.title,
+        items: c.items.map((t,i)=>({ id:c.id+'-'+i, text:t, done:false })) })),
+      tables:{ meetings:[], content:[], schedule:[], expenses:[] },
+      nextId: 1000
+    };
+  }
+
+  let state = load();
+  let view = 'trip';
+  let openSections = {};
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(raw){ const s = JSON.parse(raw); if(s && s.checklists) return s; }
+    }catch(e){}
+    return fresh();
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); setStatus('Saved locally'); }
+    catch(e){ setStatus('Not saved (storage blocked) — export a backup'); }
+  }
+  function setStatus(msg){ document.getElementById('saveStatus').textContent = msg; }
+  function uid(){ return ++state.nextId; }
+  function esc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  /* ---------- RENDER ---------- */
+  function renderTrip(){
+    const fields = TRIP_FIELDS.map(([k,label,type,def,w]) => {
+      const v = state.trip[k] ?? def;
+      return `<div class="field ${w}"><label for="trip-${k}">${esc(label)}</label>
+        <input type="${type}" id="trip-${k}" data-trip="${k}" value="${esc(v)}"></div>`;
+    }).join('');
+    document.getElementById('view-trip').innerHTML =
+      `<div class="card"><div class="card-head"><div class="card-title">Trip basics</div></div>
+       <div class="fields">${fields}</div></div>`;
+  }
+
+  function renderChecklists(){
+    const html = state.checklists.map(sec => {
+      const done = sec.items.filter(i=>i.done).length;
+      const open = openSections[sec.id] !== false;
+      return `<div class="card">
+        <div class="card-head" data-toggle="${sec.id}" style="cursor:pointer">
+          <div class="card-title">${esc(sec.title)}</div>
+          <div class="count">${done}/${sec.items.length} ${open ? '▾' : '▸'}</div>
+        </div>
+        ${open ? `<div class="card-body">
+          ${sec.items.map(it => `<label class="item ${it.done?'done':''}">
+              <input type="checkbox" data-check="${sec.id}" data-id="${it.id}" ${it.done?'checked':''}>
+              <span class="txt">${esc(it.text)}</span>
+              <button class="del" data-del-item="${sec.id}" data-id="${it.id}" title="Remove" aria-label="Remove item">×</button>
+            </label>`).join('')}
+          <div class="add-row">
+            <input type="text" placeholder="Add an item and press Enter" data-new-item="${sec.id}">
+          </div>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+    document.getElementById('view-checklists').innerHTML = html;
+  }
+
+  function renderTable(key){
+    const t = TABLES[key];
+    const rows = state.tables[key];
+    const cols = t.cols.map(c=>c.w).join(' ') + ' 28px';
+    let body;
+    if(!rows.length){
+      body = `<div class="empty">Nothing here yet.</div>`;
+    } else {
+      body = rows.map(r => `<div class="trow" style="--cols:${cols}">
+        ${t.cols.map(c => c.t === 'select'
+          ? `<select data-cell="${key}" data-id="${r.id}" data-col="${c.k}" aria-label="${esc(c.l)}">
+               ${c.o.map(o=>`<option ${r[c.k]===o?'selected':''}>${esc(o)}</option>`).join('')}
+             </select>`
+          : `<input type="${c.t==='number'?'number':'text'}" ${c.t==='number'?'step="0.01" min="0"':''}
+               placeholder="${esc(c.ph||c.l)}" aria-label="${esc(c.l)}"
+               value="${esc(r[c.k])}" data-cell="${key}" data-id="${r.id}" data-col="${c.k}">`
+        ).join('')}
+        <button class="del" data-del-row="${key}" data-id="${r.id}" aria-label="Remove row">×</button>
+      </div>`).join('');
+    }
+    const header = `<div class="thead" style="--cols:${cols}">${t.cols.map(c=>`<div>${esc(c.l)}</div>`).join('')}<div></div></div>`;
+    const total = key === 'expenses'
+      ? `<div class="total">Total: $${rows.reduce((s,r)=>s+(Number(r.amt)||0),0).toFixed(2)}</div>` : '';
+    return `<div class="card"><div class="card-head"><div class="card-title">${esc(t.title)}</div>
+        <div class="count">${rows.length} ${rows.length===1?'entry':'entries'}</div></div>
+        ${rows.length?header:''}${body}${total}
+        <div class="add-row" style="border-top:1px solid var(--line)"><button class="btn primary" data-add-row="${key}">+ ${esc(t.add)}</button></div>
+      </div>`;
+  }
+
+  function renderAll(){
+    renderTrip(); renderChecklists();
+    document.getElementById('view-meetings').innerHTML = renderTable('meetings');
+    document.getElementById('view-content').innerHTML = renderTable('content');
+    document.getElementById('view-schedule').innerHTML = renderTable('schedule');
+    document.getElementById('view-expenses').innerHTML = renderTable('expenses');
+    renderStats();
+  }
+
+  function renderStats(){
+    const all = state.checklists.flatMap(c=>c.items);
+    const done = all.filter(i=>i.done).length;
+    const pct = all.length ? Math.round(done/all.length*100) : 0;
+    document.getElementById('overallPct').textContent = pct + '%';
+    document.getElementById('overallLabel').textContent = `${done} of ${all.length} checklist items done`;
+    document.getElementById('overallBar').style.width = pct + '%';
+    // countdown
+    const d = state.trip.depart, r = state.trip.returnDate;
+    const cd = document.getElementById('cdLabel'), cv = document.getElementById('cdValue');
+    document.getElementById('eventTitle').textContent = state.trip.event || 'Trip Prep';
+    if(!d){ cd.textContent = 'Set a departure date in Trip basics'; cv.textContent = '—'; return; }
+    const today = new Date(); today.setHours(0,0,0,0);
+    const dep = new Date(d + 'T00:00'); const ret = r ? new Date(r + 'T00:00') : null;
+    const days = Math.round((dep - today) / 86400000);
+    if(days > 0){ cd.textContent = 'Days to departure'; cv.textContent = days; }
+    else if(!ret || today <= ret){ cd.textContent = 'On the road'; cv.textContent = 'Day ' + (Math.round((today-dep)/86400000)+1); }
+    else { cd.textContent = 'Trip complete'; cv.textContent = '✓'; }
+  }
+
+  /* ---------- EVENTS ---------- */
+  document.addEventListener('click', e => {
+    const tab = e.target.closest('[data-view]');
+    if(tab && tab.classList.contains('tab')){
+      view = tab.dataset.view;
+      document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t===tab));
+      document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id === 'view-'+view));
+      return;
+    }
+    const tog = e.target.closest('[data-toggle]');
+    if(tog){ const id = tog.dataset.toggle; openSections[id] = openSections[id] === false; renderChecklists(); return; }
+    const di = e.target.closest('[data-del-item]');
+    if(di){
+      e.preventDefault();
+      const sec = state.checklists.find(c=>c.id===di.dataset.delItem);
+      sec.items = sec.items.filter(i=>i.id!==di.dataset.id);
+      save(); renderChecklists(); renderStats(); return;
+    }
+    const ar = e.target.closest('[data-add-row]');
+    if(ar){ const key = ar.dataset.addRow; const row = {id: uid()};
+      TABLES[key].cols.forEach(c => row[c.k] = c.t==='select' ? c.o[0] : '');
+      state.tables[key].push(row); save(); document.getElementById('view-'+key).innerHTML = renderTable(key); renderStats(); return; }
+    const dr = e.target.closest('[data-del-row]');
+    if(dr){ const key = dr.dataset.delRow;
+      state.tables[key] = state.tables[key].filter(r=>r.id!==Number(dr.dataset.id));
+      save(); document.getElementById('view-'+key).innerHTML = renderTable(key); renderStats(); }
+  });
+
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if(t.dataset.check){
+      const sec = state.checklists.find(c=>c.id===t.dataset.check);
+      const it = sec.items.find(i=>i.id===t.dataset.id);
+      it.done = t.checked; save(); renderChecklists(); renderStats(); return;
+    }
+    if(t.dataset.trip){
+      state.trip[t.dataset.trip] = t.value; save(); renderStats(); return;
+    }
+    if(t.dataset.cell){
+      const key = t.dataset.cell; const row = state.tables[key].find(r=>r.id===Number(t.dataset.id));
+      row[t.dataset.col] = t.value; save();
+      if(key === 'expenses') document.getElementById('view-expenses').innerHTML = renderTable('expenses');
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Enter' || !e.target.dataset.newItem) return;
+    const text = e.target.value.trim(); if(!text) return;
+    const sec = state.checklists.find(c=>c.id===e.target.dataset.newItem);
+    sec.items.push({ id: sec.id+'-'+uid(), text, done:false });
+    save(); renderChecklists(); renderStats();
+    const again = document.querySelector(`[data-new-item="${sec.id}"]`); if(again) again.focus();
+  });
+
+  document.getElementById('exportBtn').onclick = () => {
+    const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'ces-prep-backup.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  };
+  document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+  document.getElementById('importFile').onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    try{
+      const s = JSON.parse(await f.text());
+      if(!s || !s.checklists || !s.tables) throw new Error('bad file');
+      state = s; save(); renderAll(); setStatus('Backup imported');
+    }catch(err){ alert('That file is not a valid CES prep backup.'); }
+  };
+  document.getElementById('printBtn').onclick = () => { document.querySelectorAll('.view').forEach(v=>v.classList.add('active')); window.print(); document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active', v.id==='view-'+view)); };
+  document.getElementById('resetBtn').onclick = () => {
+    if(confirm('Erase everything in this workspace? Export a backup first if you want to keep it.')){
+      state = fresh(); save(); renderAll();
+    }
+  };
+
+  renderAll();
+  setInterval(renderStats, 60000);
+})();
+</script>
+</body>
+</html>
